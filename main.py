@@ -23,16 +23,20 @@ from the batch's fills, so exits are exact integers):
 A buy is skipped when a full-size fill would move its own price more than
 50 bps against the latest close's pool depth (impact guard).
 
-Validation (offline simulator replicating the kit's fill model, fee 4 bps +
-slippage 2 bps + constant-product impact vs the fill bar's open depth):
-  dev window 2026-11-30 18:00Z -> 2026-12-01 18:00Z: net PnL +$40.87,
-    1 trade (dip/momentum ride, entry ~$58,392 -> exit ~$60,741), maxDD 0.81%.
+Validation (grade-local, kit CLI, process driver, python3.13; the
+offline simulator replicating the kit's fill model agrees to the cent):
+  dev window 2026-11-30 18:00Z -> 2026-12-01 18:00Z: net PnL +$40.873505,
+    2 fills (1 buy + 1 sell: the ride, entry ~$58,392 -> exit ~$60,741),
+    win rate 100%, maxDD 0.8116%, fees $0.816517, 0 rejected, L1 regrade
+    reproduced byte for byte; at 2x fees net PnL is still +$40.041970.
   independent 24h window 2026-11-28 21:48Z -> 2026-11-29 21:48Z (the
-    sibling race's dev window, no overlap): net PnL +$21.86, 1 trade,
-    maxDD 1.18%.
-  Buy-and-hold on the same windows: +$25.26 / -$2.77. The sibling bot's
-  fixed-TP variant scored +$16.12 / +$18.34; riding the move with the
-  trailing stop instead of a fixed take-profit beats it on both windows.
+    sibling race's dev window, no overlap; offline sim): net PnL +$21.86,
+    1 buy, maxDD 1.18%.
+  Buy-and-hold on the same windows: +$25.26 / -$2.77; the best house
+  baseline on the dev window (momentum) scored +$29.67, ema-cross
+  -$107.37, rsi-bollinger -$14.90. The sibling bot's fixed-TP variant
+  scored +$16.12 / +$18.34; riding the move with the trailing stop
+  instead of a fixed take-profit beats it on both windows.
   Short-window z-score mean reversion was tested and loses on both windows
   (-$19.81 / -$20.17), so it is not used.
 """
@@ -82,13 +86,16 @@ class Bot:
         self.lows.append(int(bar["l"]))
         idx = len(self.closes) - 1
 
-        # Learn the entry fill price from this batch's fills.
+        # Learn the entry fill price from this batch's fills. The fill's
+        # own fill_bar is the authoritative bar index for the max-hold
+        # clock (it matches the bar index even if batch seqs ever shift,
+        # e.g. around warm-up bars).
         for fill in batch.get("fills", []):
             if fill.get("symbol") == SYMBOL and fill.get("side") == "buy" \
                     and fill.get("status") == "filled":
                 self.entry_price = int(fill["price"])
                 self.peak = self.entry_price
-                self.entry_bar = state.seq
+                self.entry_bar = int(fill["fill_bar"])
 
         holding = state.positions.get(SYMBOL)
         if holding is None:
