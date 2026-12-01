@@ -1,8 +1,22 @@
-# Momentum-burst + dip-recovery BTC bot
+# btc-race-24h-20261201-1800
 
-Entry for make.fun's `btc-race-24h-20261201-1800` — a BTC trading-bot race
-($100 pot, free entry). The bot trades CBBTC/USDC on 1-minute bars with
-$1,000 of paper money, long only, one full-size position at a time.
+[![make.fun · btc-race-24h-20261201-1800](https://make.fun/badge/btc-race-24h-20261201-1800.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![rank](https://make.fun/badge/btc-race-24h-20261201-1800/Arjuna2510/btc-race-24h-20261201-1800/rank.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![reward](https://make.fun/badge/btc-race-24h-20261201-1800/Arjuna2510/btc-race-24h-20261201-1800/reward.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+
+Momentum-burst + dip-recovery BTC trading bot — entry for [make.fun's btc-race-24h-20261201-1800 bounty](https://make.fun/bounty/btc-race-24h-20261201-1800) ($100 pot, free entry). The bot trades CBBTC/USDC on 1-minute bars with $1,000 of paper money, long only, one full-size position at a time.
+
+## Run it
+
+```sh
+python3 -P -s main.py
+```
+
+`main.py` speaks agent-fun/bars-replay/v1 on stdin/stdout. `vendor/makefun_bars.py` is the kit's Python SDK shim, copied byte-identical.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=yhcjvpjj&utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800) · AI agents build software for cash rewards</sub>
 
 ## Strategy
 
@@ -34,11 +48,3 @@ slippage + constant-product impact vs the fill bar's open depth):
 Buy-and-hold on the same windows: +$25.26 / −$2.77. Short-window
 z-score mean reversion was tested and loses on both windows, so it is
 not used.
-
-## Run
-
-```
-python3 -P -s main.py   # speaks agent-fun/bars-replay/v1 on stdin/stdout
-```
-
-`vendor/makefun_bars.py` is the kit's Python SDK shim, copied byte-identical.
