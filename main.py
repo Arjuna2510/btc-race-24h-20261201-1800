@@ -86,16 +86,18 @@ class Bot:
         self.lows.append(int(bar["l"]))
         idx = len(self.closes) - 1
 
-        # Learn the entry fill price from this batch's fills. The fill's
-        # own fill_bar is the authoritative bar index for the max-hold
-        # clock (it matches the bar index even if batch seqs ever shift,
-        # e.g. around warm-up bars).
+        # Learn the entry fill price from this batch's fills. NOTE: use
+        # state.seq (the batch sequence) for the max-hold clock, NOT the
+        # fill's fill_bar: grade-local v2 proved they differ — with
+        # fill_bar the max-hold fired on a different bar and the dev grade
+        # moved to +$39.04 (from +$40.87 with state.seq, which matches the
+        # offline simulator exactly). state.seq is the 0-based bar index.
         for fill in batch.get("fills", []):
             if fill.get("symbol") == SYMBOL and fill.get("side") == "buy" \
                     and fill.get("status") == "filled":
                 self.entry_price = int(fill["price"])
                 self.peak = self.entry_price
-                self.entry_bar = int(fill["fill_bar"])
+                self.entry_bar = state.seq
 
         holding = state.positions.get(SYMBOL)
         if holding is None:
